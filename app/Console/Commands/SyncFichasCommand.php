@@ -1042,7 +1042,6 @@ class SyncFichasCommand extends Command
             'mouse'               => 'mouse',
             'suite_ofimatica'     => 'suite_ofimatica',
             'garantia_de_fabrica' => 'garantia_de_fabrica',
-            'formato'             => 'formato',
             'chipset'             => 'chipset',
             'sonido'              => 'sonido',
             'fuente_poder'        => 'fuente_poder',
@@ -1984,21 +1983,9 @@ class SyncFichasCommand extends Command
         }
 
         // 2. Catálogo: nro_parte, estado, imagen_url, modelo (descripción), categoria
-        $catalogItems = [];
-        try {
-            $resp = Http::timeout(60)->get(self::API_BASE . '/fichas/catalog', [
-                'marca' => 'KENYA TECHNOLOGY',
-                'limit' => 2000,
-            ]);
-            if ($resp->successful()) {
-                $catalogItems = $resp->json()['items'] ?? [];
-                $this->info("Catálogo: " . count($catalogItems) . " fichas");
-            } else {
-                $this->warn("catalog respondió " . $resp->status());
-            }
-        } catch (\Exception $e) {
-            $this->warn("No se pudo obtener catálogo: " . $e->getMessage());
-        }
+        $catalogItems = $this->fetchCatalogPaginated([
+            'marca' => 'KENYA TECHNOLOGY',
+        ], 'Catálogo');
 
         // 2b. Catálogo de tóneres KENYA (fuera del filtro de marca principal)
         $tonerItems = $this->fetchTonerCatalogItems();
@@ -2069,27 +2056,55 @@ class SyncFichasCommand extends Command
 
     private function fetchTonerCatalogItems(): array
     {
+        return $this->fetchCatalogPaginated([
+            'categoria' => 'TONER',
+            'search'    => 'KENYA',
+        ], 'Catálogo tóner');
+    }
+
+    /**
+     * Consulta /fichas/catalog paginando con skip (el API limita limit <= 2000).
+     */
+    private function fetchCatalogPaginated(array $params, string $label): array
+    {
+        $allItems = [];
+        $skip = 0;
+        $limit = 2000;
+        $total = 0;
+
         try {
-            $resp = Http::timeout(60)->get(self::API_BASE . '/fichas/catalog', [
-                'categoria' => 'TONER',
-                'search'    => 'KENYA',
-                'limit'     => 2000,
-            ]);
+            do {
+                $resp = Http::timeout(60)->get(self::API_BASE . '/fichas/catalog', array_merge($params, [
+                    'limit' => $limit,
+                    'skip'  => $skip,
+                ]));
 
-            if ($resp->successful()) {
-                $items = $resp->json()['items'] ?? [];
-                if (!empty($items)) {
-                    $this->info("Catálogo tóner: " . count($items) . " fichas");
+                if (!$resp->successful()) {
+                    $this->warn("{$label} respondió " . $resp->status() . " (skip={$skip})");
+                    break;
                 }
-                return $items;
-            }
 
-            $this->warn("catalog tóner respondió " . $resp->status());
+                $json = $resp->json();
+                $items = $json['items'] ?? [];
+                $total = (int) ($json['total'] ?? 0);
+
+                if (empty($items)) {
+                    break;
+                }
+
+                $allItems = array_merge($allItems, $items);
+                $skip += count($items);
+            } while (($total > 0 && $skip < $total) || ($total === 0 && count($items) === $limit));
+
+            if (!empty($allItems)) {
+                $suffix = $total > 0 ? " (total API: {$total})" : '';
+                $this->info("{$label}: " . count($allItems) . " fichas{$suffix}");
+            }
         } catch (\Exception $e) {
-            $this->warn("No se pudo obtener catálogo tóner: " . $e->getMessage());
+            $this->warn("No se pudo obtener {$label}: " . $e->getMessage());
         }
 
-        return [];
+        return $allItems;
     }
 
     private function enrichTonerSpecsFromDescription(array $specs, string $descripcion, string $codigo): array

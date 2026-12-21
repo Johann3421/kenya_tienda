@@ -19,36 +19,43 @@ class HideMissingFichasCommand extends Command
         $this->info("Consultando API de fichas vigentes...");
         
         $codigosApi = [];
-        
-        // 1. Catalogo PC/Laptops
-        $resp = Http::timeout(60)->get(self::API_BASE . '/fichas/catalog', [
-            'marca' => 'KENYA TECHNOLOGY',
-            'limit' => 2000,
-        ]);
-        
-        if ($resp->successful()) {
-            foreach ($resp->json()['items'] ?? [] as $item) {
-                $codigo = strtoupper($item['nro_parte'] ?? '');
-                if ($codigo) $codigosApi[] = $codigo;
-            }
-        } else {
-            $this->error("Error al consultar el API (catalog). Status: " . $resp->status());
-        }
+        $queries = [
+            'catalog' => ['marca' => 'KENYA TECHNOLOGY'],
+            'toner'   => ['categoria' => 'TONER', 'search' => 'KENYA'],
+        ];
 
-        // 2. Catalogo Toneres
-        $respToner = Http::timeout(60)->get(self::API_BASE . '/fichas/catalog', [
-            'categoria' => 'TONER',
-            'search'    => 'KENYA',
-            'limit'     => 2000,
-        ]);
+        // Paginación con skip (el API rechaza limit > 2000 con HTTP 422)
+        foreach ($queries as $label => $params) {
+            $skip = 0;
+            $limit = 2000;
+            $total = 0;
 
-        if ($respToner->successful()) {
-            foreach ($respToner->json()['items'] ?? [] as $item) {
-                $codigo = strtoupper($item['nro_parte'] ?? '');
-                if ($codigo) $codigosApi[] = $codigo;
-            }
-        } else {
-            $this->error("Error al consultar el API (toner). Status: " . $respToner->status());
+            do {
+                $resp = Http::timeout(60)->get(self::API_BASE . '/fichas/catalog', array_merge($params, [
+                    'limit' => $limit,
+                    'skip'  => $skip,
+                ]));
+
+                if (!$resp->successful()) {
+                    $this->error("Error al consultar el API ({$label}, skip={$skip}). Status: " . $resp->status());
+                    return 1;
+                }
+
+                $json = $resp->json();
+                $items = $json['items'] ?? [];
+                $total = (int) ($json['total'] ?? 0);
+
+                if (empty($items)) {
+                    break;
+                }
+
+                foreach ($items as $item) {
+                    $codigo = strtoupper($item['nro_parte'] ?? '');
+                    if ($codigo) $codigosApi[] = $codigo;
+                }
+
+                $skip += count($items);
+            } while (($total > 0 && $skip < $total) || ($total === 0 && count($items) === $limit));
         }
 
         if (empty($codigosApi)) {
