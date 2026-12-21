@@ -21,3 +21,6 @@ yarn-error.log
 *.7z
 *.tar
 *.tar.gz
+logs_kenya.txt
+error.txt
+/scratch
