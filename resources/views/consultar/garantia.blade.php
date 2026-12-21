@@ -469,7 +469,7 @@
                             <a class="warranty-link" href="#">&gt; Términos y condiciones de la garantía.</a>
                         </div>
                         <div class="action-buttons" v-if="garantia.get_productos && garantia.get_productos[0]">
-                            <a :href="'../storage/' + garantia.get_productos[0].ficha_tecnica" target="_blank" class="btn-outline" v-if="garantia.get_productos[0].ficha_tecnica">
+                            <a :href="garantia.get_productos[0].ficha_tecnica_url" target="_blank" rel="noopener noreferrer" class="btn-outline" v-if="garantia.get_productos[0].ficha_tecnica_url">
                                 <i class="fa-solid fa-download"></i> Ficha Técnica
                             </a>
                         </div>

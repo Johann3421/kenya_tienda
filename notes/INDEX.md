@@ -1,6 +1,7 @@
 # Índice de la Bóveda de Notas - Kenya Tienda
 
 ## Historial de Cambios y Sesiones
+- [[2026-12-21-fix-garantia-suite-ofimatica-y-pdf-url|2026-12-21: Fix NO INCLUYE (Suite Ofimática) y URL PDF Ficha Técnica en Consulta de Garantía]]
 - [[2026-12-21-optimizacion-deploy-dokploy-y-limpieza|2026-12-21: Optimización de Despliegue Dokploy, Limpieza de Basura y Fix PSR-4]]
 - [[2026-12-21-fix-columna-formato-sync-fichas|2026-12-21: Fix Columna Inexistente formato y Paginación skip en sync:fichas / sync:hide-missing (API total 3729)]]
 - [[2026-11-20-solucion-visibilidad-nuevos-modelos-creados-admin|2026-11-20: Solución a la Visibilidad de Nuevos Modelos Creados desde el Panel Administrativo (Remoción de Filtro Excluyente de Productos y Normalización Eloquent)]]

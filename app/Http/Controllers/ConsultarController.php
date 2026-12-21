@@ -86,85 +86,11 @@ class ConsultarController extends Controller {
             if ($garantia) {
                 \Log::info('Garantía encontrada ID: ' . $garantia->id);
 
-                // Obtener todos los productos de esta garantía
                 $productos = $garantia->getProductos;
-
                 \Log::info('Productos encontrados: ' . count($productos));
 
-                // Mapeo de nombres de campos de DB a nombres esperados en el template
-                $campoMapping = [
-                    'Procesador' => 'procesador',
-                    'Memoria Ram' => 'ram',
-                    'Almacenamiento' => 'almacenamiento',
-                    'Unidad Óptica' => 'unidad_optica',
-                    'Conectividad LAN' => 'conectividad_lan',
-                    'Conectividad WLAN' => 'conectividad_wlan',
-                    'Conectividad USB' => 'conectividad_usb',
-                    'Conectividad VGA' => 'conectividad_vga',
-                    'Conectividad HDMI' => 'conectividad_hdmi',
-                    'Sistema Operativo' => 'sistema_operativo',
-                    'Ofimatica' => 'suite_ofimatica',
-                    'Ofimática' => 'suite_ofimatica',
-                    'Periféricos' => 'perifericos',
-                ];
-
-                // Campos opcionales con valores por defecto
-                $valoresDefault = [
-                    'suite_ofimatica' => 'NO INCLUYE',
-                    'perifericos' => 'NO ESPECIFICADO',
-                ];
-
                 if ($productos && $productos->count() > 0) {
-                    $productosProcessados = [];
-
-                    foreach ($productos as $producto) {
-                        \Log::info('Procesando producto ID: ' . $producto->id . ', Nombre: ' . $producto->nombre);
-
-                        $productoArray = $producto->toArray();
-
-                        // Inicializar valores por defecto
-                        foreach ($valoresDefault as $campo => $valor) {
-                            $productoArray[$campo] = $valor;
-                        }
-
-                        // Cargar modelo
-                        if ($producto->modelo) {
-                            $modeloArr = $producto->modelo->toArray();
-                            $modeloArr['img_url'] = $producto->modelo->img_url;
-                            $productoArray['modelo'] = $modeloArr;
-                        }
-
-                        // Cargar especificaciones directamente de la tabla
-                        $specs = \DB::table('especificaciones')
-                            ->where('producto_id', $producto->id)
-                            ->get();
-
-                        \Log::info('Especificaciones encontradas para producto ' . $producto->id . ': ' . count($specs));
-
-                        if ($specs && count($specs) > 0) {
-                            foreach ($specs as $esp) {
-                                // Usar el mapeo para convertir el nombre del campo
-                                $nombreCampo = isset($campoMapping[$esp->campo])
-                                    ? $campoMapping[$esp->campo]
-                                    : strtolower(str_replace(' ', '_', $esp->campo));
-
-                                \Log::info('Especificación original: "' . $esp->campo . '" → Mapeado a: "' . $nombreCampo . '" = ' . $esp->descripcion);
-                                if ($nombreCampo === 'mouse' && preg_match('/(?:cable\s+de\s+poder|manuales|drivers|t[eé]rminos)/iu', $esp->descripcion)) {
-                                    $productoArray['accesorios'] = $esp->descripcion;
-                                    $productoArray['mouse'] = 'SI';
-                                } else {
-                                    $productoArray[$nombreCampo] = $esp->descripcion;
-                                }
-                            }
-                        } else {
-                            \Log::warning('NO hay especificaciones para producto_id: ' . $producto->id);
-                        }
-
-                        $productosProcessados[] = $productoArray;
-                    }
-
-                    // Reemplazar la relación con los datos procesados
-                    $garantia->setRelation('getProductos', collect($productosProcessados));
+                    $garantia->setRelation('getProductos', $this->procesarProductosGarantia($productos));
                 }
 
                 return [
@@ -198,85 +124,11 @@ class ConsultarController extends Controller {
                 return redirect()->route('consultar.garantia', ['serie' => $serie]);
             }
 
-            // Mapeo de nombres de campos de DB a nombres esperados en el template
-            $campoMapping = [
-                'Procesador' => 'procesador',
-                'Memoria Ram' => 'ram',
-                'Almacenamiento' => 'almacenamiento',
-                'Unidad Óptica' => 'unidad_optica',
-                'Conectividad LAN' => 'conectividad_lan',
-                'Conectividad WLAN' => 'conectividad_wlan',
-                'Conectividad USB' => 'conectividad_usb',
-                'Conectividad VGA' => 'conectividad_vga',
-                'Conectividad HDMI' => 'conectividad_hdmi',
-                'Sistema Operativo' => 'sistema_operativo',
-                'Ofimatica' => 'suite_ofimatica',
-                'Ofimática' => 'suite_ofimatica',
-                'Periféricos' => 'perifericos',
-            ];
+            $productos = $garantia->getProductos;
+            \Log::info('QR - Productos encontrados: ' . count($productos));
 
-            // Campos opcionales con valores por defecto
-            $valoresDefault = [
-                'suite_ofimatica' => 'NO INCLUYE',
-                'perifericos' => 'NO ESPECIFICADO',
-            ];
-
-            if ($garantia) {
-                // Obtener todos los productos de esta garantía
-                $productos = $garantia->getProductos;
-
-                \Log::info('QR - Productos encontrados: ' . count($productos));
-
-                if ($productos && $productos->count() > 0) {
-                    $productosProcessados = [];
-
-                    foreach ($productos as $producto) {
-                        \Log::info('QR - Procesando producto ID: ' . $producto->id);
-
-                        $productoArray = $producto->toArray();
-
-                        // Inicializar valores por defecto
-                        foreach ($valoresDefault as $campo => $valor) {
-                            $productoArray[$campo] = $valor;
-                        }
-
-                        // Cargar modelo
-                        if ($producto->modelo) {
-                            $modeloArr = $producto->modelo->toArray();
-                            $modeloArr['img_url'] = $producto->modelo->img_url;
-                            $productoArray['modelo'] = $modeloArr;
-                        }
-
-                        // Cargar especificaciones directamente de la tabla
-                        $specs = \DB::table('especificaciones')
-                            ->where('producto_id', $producto->id)
-                            ->get();
-
-                        \Log::info('QR - Especificaciones encontradas para producto ' . $producto->id . ': ' . count($specs));
-
-                        if ($specs && count($specs) > 0) {
-                            foreach ($specs as $esp) {
-                                // Usar el mapeo para convertir el nombre del campo
-                                $nombreCampo = isset($campoMapping[$esp->campo])
-                                    ? $campoMapping[$esp->campo]
-                                    : strtolower(str_replace(' ', '_', $esp->campo));
-
-                                \Log::info('QR - Especificación original: "' . $esp->campo . '" → Mapeado a: "' . $nombreCampo . '" = ' . $esp->descripcion);
-                                if ($nombreCampo === 'mouse' && preg_match('/(?:cable\s+de\s+poder|manuales|drivers|t[eé]rminos)/iu', $esp->descripcion)) {
-                                    $productoArray['accesorios'] = $esp->descripcion;
-                                    $productoArray['mouse'] = 'SI';
-                                } else {
-                                    $productoArray[$nombreCampo] = $esp->descripcion;
-                                }
-                            }
-                        }
-
-                        $productosProcessados[] = $productoArray;
-                    }
-
-                    // Reemplazar la relación con los datos procesados
-                    $garantia->setRelation('getProductos', collect($productosProcessados));
-                }
+            if ($productos && $productos->count() > 0) {
+                $garantia->setRelation('getProductos', $this->procesarProductosGarantia($productos, 'QR - '));
             }
 
             return view('consultar.garantiaQR', compact('whatsapp', 'garantia', 'prod'));
@@ -284,6 +136,90 @@ class ConsultarController extends Controller {
             \Log::error('Error en buscar_serie: ' . $e->getMessage() . ' - Línea: ' . $e->getLine());
             abort(500, 'Error al procesar la garantía');
         }
+    }
+
+    private function procesarProductosGarantia($productos, string $logPrefix = '') {
+        $campoMapping = [
+            'procesador' => 'procesador',
+            'ram' => 'ram',
+            'memoria ram' => 'ram',
+            'almacenamiento' => 'almacenamiento',
+            'unidad óptica' => 'unidad_optica',
+            'unidad optica' => 'unidad_optica',
+            'conectividad lan' => 'conectividad_lan',
+            'conectividad wlan' => 'conectividad_wlan',
+            'conectividad usb' => 'conectividad_usb',
+            'conectividad vga' => 'conectividad_vga',
+            'conectividad hdmi' => 'conectividad_hdmi',
+            'sistema operativo' => 'sistema_operativo',
+            'ofimatica' => 'suite_ofimatica',
+            'ofimática' => 'suite_ofimatica',
+            'suite ofimatica' => 'suite_ofimatica',
+            'suite ofimática' => 'suite_ofimatica',
+            'periféricos' => 'perifericos',
+            'perifericos' => 'perifericos',
+        ];
+
+        $valoresDefault = [
+            'suite_ofimatica' => 'NO INCLUYE',
+            'perifericos' => 'NO ESPECIFICADO',
+        ];
+
+        $productosProcessados = [];
+
+        foreach ($productos as $producto) {
+            \Log::info($logPrefix . 'Procesando producto ID: ' . $producto->id . ', Nombre: ' . $producto->nombre);
+
+            $productoArray = $producto->toArray();
+
+            foreach ($valoresDefault as $campo => $valor) {
+                if (empty(trim((string) ($productoArray[$campo] ?? '')))) {
+                    $productoArray[$campo] = $valor;
+                }
+            }
+
+            if ($producto->modelo) {
+                $modeloArr = $producto->modelo->toArray();
+                $modeloArr['img_url'] = $producto->modelo->img_url;
+                $productoArray['modelo'] = $modeloArr;
+            }
+
+            $specs = \DB::table('especificaciones')
+                ->where('producto_id', $producto->id)
+                ->get();
+
+            \Log::info($logPrefix . 'Especificaciones encontradas para producto ' . $producto->id . ': ' . count($specs));
+
+            if ($specs && count($specs) > 0) {
+                foreach ($specs as $esp) {
+                    $campoKey = mb_strtolower(trim((string) $esp->campo), 'UTF-8');
+                    $nombreCampo = $campoMapping[$campoKey] ?? str_replace(' ', '_', $campoKey);
+
+                    \Log::info($logPrefix . 'Especificación original: "' . $esp->campo . '" → Mapeado a: "' . $nombreCampo . '" = ' . $esp->descripcion);
+                    if ($nombreCampo === 'mouse' && preg_match('/(?:cable\s+de\s+poder|manuales|drivers|t[eé]rminos)/iu', $esp->descripcion)) {
+                        $productoArray['accesorios'] = $esp->descripcion;
+                        $productoArray['mouse'] = 'SI';
+                    } else {
+                        $productoArray[$nombreCampo] = $esp->descripcion;
+                    }
+                }
+            } else {
+                \Log::warning($logPrefix . 'NO hay especificaciones para producto_id: ' . $producto->id);
+            }
+
+            $ficha = trim((string) ($productoArray['ficha_tecnica'] ?? ''));
+            if ($ficha !== '') {
+                $productoArray['ficha_tecnica_url'] = preg_match('#^https?://#i', $ficha)
+                    ? $ficha
+                    : asset('storage/' . ltrim(preg_replace('#^/?storage/#', '', $ficha), '/'));
+            } else {
+                $productoArray['ficha_tecnica_url'] = null;
+            }
+
+            $productosProcessados[] = $productoArray;
+        }
+
+        return collect($productosProcessados);
     }
 
 }
