@@ -1265,6 +1265,7 @@
                 $graficosRaw = $getSpecValue(['/gr[aá]f|gpu|controlador de video|tarjeta de video|tarjeta grafica|tarjeta gráfica|video/']) ?? $getProductValue(['tarjetavideo']);
 
                 if ($suiteOfimaticaRaw) {
+                    $suiteOfimaticaRaw = preg_replace('/\s*(?:Unidad\s+de\s+Proceso\s+Neuronal|\(NPU\)|\bNPU\b|Soluci[oó]n\s+t[eé]rmica|Interfaces\s*\(I\/O\)|Conectores\s+de\s+V[ií]deo|Conectores\s+de|Slot\s+de\s+Expansi[oó]n|Ranuras\s+de\s+Expansi[oó]n|Fuente\s+de\s+Poder|Seguridad|Gabinete|Alimentaci[oó]n|Teclado|Mouse|Accesorios|Garant[ií]a|Empaque|Certificaciones|Sistema\s+de\s+Manejo).*$/isu', '', $suiteOfimaticaRaw);
                     if (preg_match('/^(.*?)(?=\b(?:Video|Gr[aá]ficos?|Controlador)\b)(.+)$/isu', $suiteOfimaticaRaw, $mSofSplit)) {
                         $sofOnly = trim($mSofSplit[1]);
                         $videoRest = trim($mSofSplit[2]);

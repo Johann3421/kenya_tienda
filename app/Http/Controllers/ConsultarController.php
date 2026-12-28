@@ -207,6 +207,14 @@ class ConsultarController extends Controller {
                 \Log::warning($logPrefix . 'NO hay especificaciones para producto_id: ' . $producto->id);
             }
 
+            // Defensa en profundidad para fichas ya guardadas con texto de filas posteriores en suite_ofimatica
+            if (!empty($productoArray['suite_ofimatica'])) {
+                $sof = (string) $productoArray['suite_ofimatica'];
+                $sof = preg_replace('/\s*(?:Unidad\s+de\s+Proceso\s+Neuronal|\(NPU\)|\bNPU\b|Soluci[oó]n\s+t[eé]rmica|Interfaces\s*\(I\/O\)|Conectores\s+de\s+V[ií]deo|Conectores\s+de|Slot\s+de\s+Expansi[oó]n|Ranuras\s+de\s+Expansi[oó]n|Fuente\s+de\s+Poder|Seguridad|Gabinete|Alimentaci[oó]n|Teclado|Mouse|Accesorios|Garant[ií]a|Empaque|Certificaciones|Sistema\s+de\s+Manejo).*$/isu', '', $sof);
+                $sof = trim($sof, " \t\n\r\0\x0B:;,-.");
+                $productoArray['suite_ofimatica'] = $sof !== '' ? $sof : 'NO INCLUYE';
+            }
+
             $ficha = trim((string) ($productoArray['ficha_tecnica'] ?? ''));
             if ($ficha !== '') {
                 $productoArray['ficha_tecnica_url'] = preg_match('#^https?://#i', $ficha)

@@ -99,6 +99,7 @@ class SyncFichasCommand extends Command
         'FACTOR DE FORMA'                => 'formato',
         'FACTORDE FORMA'                 => 'formato',
         'GABINETE'                       => 'formato',
+        'PROCESADOR (CPU)'               => 'procesador',
         'PROCESADOR'                     => 'procesador',
         'MEMORIA RAM'                    => 'ram',
         'RAM'                            => 'ram',
@@ -117,6 +118,8 @@ class SyncFichasCommand extends Command
         'CONTROLADOR DE VÍDEO'           => 'graficos',
         'CONTROLADOR GRAFICO'            => 'graficos',
         'CONTROLADOR GRÁFICO'            => 'graficos',
+        'GRÁFICOS (GPU)'                 => 'graficos',
+        'GRAFICOS (GPU)'                 => 'graficos',
         'GRAFICOS'                       => 'graficos',
         'GRÁFICOS'                       => 'graficos',
         'SISTEMA OPERATIVO'              => 'sistema_operativo',
@@ -142,12 +145,27 @@ class SyncFichasCommand extends Command
         'SUITE OFIMATICA'                => 'suite_ofimatica',
         'OFIMÁTICA'                      => 'suite_ofimatica',
         'OFIMATICA'                      => 'suite_ofimatica',
+        'UNIDAD DE PROCESO NEURONAL (NPU)' => 'npu',
+        'UNIDAD DE PROCESO NEURONAL'     => 'npu',
+        'SOLUCIÓN TÉRMICA DEL PROCESADOR'=> 'solucion_termica',
+        'SOLUCION TERMICA DEL PROCESADOR'=> 'solucion_termica',
+        'SOLUCIÓN TÉRMICA'               => 'solucion_termica',
+        'SOLUCION TERMICA'               => 'solucion_termica',
+        'INTERFACES (I/O)'               => 'puertos_minimos',
+        'INTERFACES'                     => 'puertos_minimos',
+        'CONECTORES DE VIDEO'            => 'conectores_video',
+        'CONECTORES DE VÍDEO'            => 'conectores_video',
+        'SOCKET'                         => 'socket',
+        'ALIMENTACIÓN'                   => 'alimentacion',
+        'ALIMENTACION'                   => 'alimentacion',
         'SONIDO INTEGRADO'               => 'sonido',
         'SONIDO'                         => 'sonido',
         'AUDIO INTEGRADO'                => 'sonido',
         'AUDIO'                          => 'sonido',
         'CHIPSET PRINCIPAL'              => 'chipset',
         'CHIPSET'                        => 'chipset',
+        'CONECTIVIDAD LAN'               => 'conectividad',
+        'CONECTIVIDAD WLAN'              => 'conectividad_wlan',
         'CONECTIVIDADº'                  => 'conectividad',
         'CONECTIVIDAD°'                  => 'conectividad',
         'CONECTIVIDAD'                   => 'conectividad',
@@ -699,9 +717,11 @@ class SyncFichasCommand extends Command
             $specs['garantia_de_fabrica'] = trim($gar, " \t\n\r\0\x0B:;,-.");
         }
 
-        // 4b. Normalizar Suite Ofimática y Gráficos (evitar que Suite Ofimática absorba Gráficos / Conectividad)
+        // 4b. Normalizar Suite Ofimática y Gráficos (evitar que Suite Ofimática absorba Gráficos / Conectividad / filas nuevas PDF)
         if (!empty($specs['suite_ofimatica'])) {
             $sof = (string) $specs['suite_ofimatica'];
+            // Cortar antes de etiquetas de filas posteriores (ej. PDFs 2025/2026: NPU, Solución térmica, Interfaces, Conectores de Video)
+            $sof = preg_replace('/\s*(?:Unidad\s+de\s+Proceso\s+Neuronal|\(NPU\)|\bNPU\b|Soluci[oó]n\s+t[eé]rmica|Interfaces\s*\(I\/O\)|Conectores\s+de\s+V[ií]deo|Conectores\s+de|Slot\s+de\s+Expansi[oó]n|Ranuras\s+de\s+Expansi[oó]n|Fuente\s+de\s+Poder|Seguridad|Gabinete|Alimentaci[oó]n|Teclado|Mouse|Accesorios|Garant[ií]a|Empaque|Certificaciones|Sistema\s+de\s+Manejo).*$/isu', '', $sof);
             // Desacoplar si dentro de suite_ofimática venía Gráficos / Video / Conectividad
             if (preg_match('/^(.*?)(?=\b(?:Video|Gr[aá]ficos?|Controlador)\b)(.+)$/isu', $sof, $mSofSplit)) {
                 $sofOnly = trim($mSofSplit[1]);
@@ -1289,6 +1309,7 @@ class SyncFichasCommand extends Command
             'FACTOR DE FORMA'                => 'formato',
             'FACTORDE FORMA'                 => 'formato',
             'GABINETE'                       => 'formato',
+            'PROCESADOR (CPU)'               => 'procesador',
             'PROCESADOR'                     => 'procesador',
             'MEMORIA RAM'                    => 'ram',
             'RAM'                            => 'ram',
@@ -1307,6 +1328,8 @@ class SyncFichasCommand extends Command
             'CONTROLADOR DE VÍDEO'           => 'graficos',
             'CONTROLADOR GRAFICO'            => 'graficos',
             'CONTROLADOR GRÁFICO'            => 'graficos',
+            'GRÁFICOS (GPU)'                 => 'graficos',
+            'GRAFICOS (GPU)'                 => 'graficos',
             'GRAFICOS'                       => 'graficos',
             'GRÁFICOS'                       => 'graficos',
             'SISTEMA OPERATIVO'              => 'sistema_operativo',
@@ -1332,6 +1355,19 @@ class SyncFichasCommand extends Command
             'SUITE OFIMATICA'                => 'suite_ofimatica',
             'OFIMÁTICA'                      => 'suite_ofimatica',
             'OFIMATICA'                      => 'suite_ofimatica',
+            'UNIDAD DE PROCESO NEURONAL (NPU)' => 'npu',
+            'UNIDAD DE PROCESO NEURONAL'     => 'npu',
+            'SOLUCIÓN TÉRMICA DEL PROCESADOR'=> 'solucion_termica',
+            'SOLUCION TERMICA DEL PROCESADOR'=> 'solucion_termica',
+            'SOLUCIÓN TÉRMICA'               => 'solucion_termica',
+            'SOLUCION TERMICA'               => 'solucion_termica',
+            'INTERFACES (I/O)'               => 'puertos_minimos',
+            'INTERFACES'                     => 'puertos_minimos',
+            'CONECTORES DE VIDEO'            => 'conectores_video',
+            'CONECTORES DE VÍDEO'            => 'conectores_video',
+            'SOCKET'                         => 'socket',
+            'ALIMENTACIÓN'                   => 'alimentacion',
+            'ALIMENTACION'                   => 'alimentacion',
             'SONIDO INTEGRADO'               => 'sonido',
             'SONIDO'                         => 'sonido',
             'AUDIO INTEGRADO'                => 'sonido',
@@ -1343,6 +1379,8 @@ class SyncFichasCommand extends Command
             'PLACA MADRE'                    => 'chipset',
             'MAINBOARD'                      => 'chipset',
             'MOTHERBOARD'                    => 'chipset',
+            'CONECTIVIDAD LAN'               => 'conectividad',
+            'CONECTIVIDAD WLAN'              => 'conectividad_wlan',
             'CONECTIVIDADº'                  => 'conectividad',
             'CONECTIVIDAD°'                  => 'conectividad',
             'CONECTIVIDAD'                   => 'conectividad',
@@ -1434,6 +1472,8 @@ class SyncFichasCommand extends Command
                         'SLOT DE EXPANSIÓN MÍNIMOS'      => 'slot_expansion',
                         'SLOT DE EXPANSION'              => 'slot_expansion',
                         'SLOT DE EXPANSIÓN'              => 'slot_expansion',
+                        'TECLADO'                        => 'teclado',
+                        'MOUSE'                          => 'mouse',
                         'ACCESORIOS Y OTROS'             => 'accesorios_otros',
                         'ACCESORIOSY OTROS'              => 'accesorios_otros',
                         'ACCESORIOS'                     => 'accesorios',
@@ -1655,16 +1695,45 @@ class SyncFichasCommand extends Command
         $upper = mb_strtoupper($text, 'UTF-8');
 
         $rawMatches = [];
+        $anchoredKeys = [];
+
+        // Pasada 1: priorizar etiquetas al inicio de línea para evitar colisiones dentro de valores
+        // (ej. "Certificación 80 Plus", "HD Audio", "Certificado de Garantía").
         foreach ($tokenMap as $token => $specKey) {
-            $pattern = '/(?<![A-ZÁÉÍÓÚÑ])' . preg_quote($token, '/') . '(?![A-ZÁÉÍÓÚÑ])/u';
+            $endBoundary = str_ends_with($token, ')') ? '' : '(?![A-ZÁÉÍÓÚÑ])';
+            $pattern = '/(?:^|[\r\n])[ \t]*' . preg_quote($token, '/') . $endBoundary . '/u';
             if (preg_match($pattern, $upper, $m, PREG_OFFSET_CAPTURE)) {
+                $full = $m[0][0];
+                $tokOffset = $m[0][1] + (strlen($full) - strlen(ltrim($full, "\r\n \t")));
                 $rawMatches[] = [
                     'token'   => $token,
                     'specKey' => $specKey,
-                    'start'   => $m[0][1],
-                    'end'     => $m[0][1] + strlen($m[0][0]),
+                    'start'   => $tokOffset,
+                    'end'     => $m[0][1] + strlen($full),
                     'len'     => strlen($token),
                 ];
+                $anchoredKeys[$specKey] = true;
+            }
+        }
+
+        // Pasada 2: respaldo sin ancla solo para PDFs aplanados sin saltos de línea entre filas
+        // (evita falsos positivos en valores como "Alimentacion 220V" dentro de Fuente de Poder).
+        if (count($anchoredKeys) < 5) {
+            foreach ($tokenMap as $token => $specKey) {
+                if (isset($anchoredKeys[$specKey])) {
+                    continue;
+                }
+                $endBoundary = str_ends_with($token, ')') ? '' : '(?![A-ZÁÉÍÓÚÑ])';
+                $pattern = '/(?<![A-ZÁÉÍÓÚÑ])' . preg_quote($token, '/') . $endBoundary . '/u';
+                if (preg_match($pattern, $upper, $m, PREG_OFFSET_CAPTURE)) {
+                    $rawMatches[] = [
+                        'token'   => $token,
+                        'specKey' => $specKey,
+                        'start'   => $m[0][1],
+                        'end'     => $m[0][1] + strlen($m[0][0]),
+                        'len'     => strlen($token),
+                    ];
+                }
             }
         }
 
